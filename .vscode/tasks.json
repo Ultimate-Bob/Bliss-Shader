@@ -1,0 +1,17 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build Templates",
+            "command": "./update.sh",
+            "type": "shell",
+            "options": {
+                "cwd": "${workspaceFolder}/shaders/template"
+            },
+            "args": [],
+            "presentation": {
+                "reveal": "always"
+            },
+        }
+    ]
+}

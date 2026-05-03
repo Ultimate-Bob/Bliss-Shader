@@ -32,6 +32,8 @@ const ivec3 workGroups = ivec3(6, 6, 1);
     const vec3 LightColor_Candles_White = vec3(1.000);
     const vec3 LightColor_Candles_Yellow = vec3(1.000, 0.878, 0.000);
 
+    const vec3 LightColor_Candles_UltraViolet = vec3(0, 0, 1.0);
+
     uint BuildLpvMask(const in uint north, const in uint east, const in uint south, const in uint west, const in uint up, const in uint down) {
         return east | (west << 1) | (down << 2) | (up << 3) | (south << 4) | (north << 5);
     }
@@ -480,6 +482,120 @@ void main() {
                 lightRange = 15.0;
                 break;
         }
+
+        // !!! My shit
+        if (blockId >= BLOCK_ILLUM_WHITE && blockId <= BLOCK_ILLUM_PINK) {
+            lightRange = 15.0;
+            switch (blockId) {
+                case BLOCK_ILLUM_WHITE:
+                    lightColor = LightColor_Candles_White;
+                    break;
+                case BLOCK_ILLUM_LIGHT_GRAY:
+                    lightColor = LightColor_Candles_LightGray;
+                    break;
+                case BLOCK_ILLUM_GRAY:
+                    lightColor = LightColor_Candles_Gray;
+                    break;
+                case BLOCK_ILLUM_BLACK:
+                    lightColor = LightColor_Candles_UltraViolet;
+                    break;
+                case BLOCK_ILLUM_BROWN:
+                    lightColor = LightColor_Candles_Brown;
+                    break;
+                case BLOCK_ILLUM_RED:
+                    lightColor = LightColor_Candles_Red;
+                    break;
+                case BLOCK_ILLUM_ORANGE:
+                    lightColor = LightColor_Candles_Orange;
+                    break;
+                case BLOCK_ILLUM_YELLOW:
+                    lightColor = LightColor_Candles_Yellow;
+                    break;
+                case BLOCK_ILLUM_LIME:
+                    lightColor = LightColor_Candles_Lime;
+                    break;
+                case BLOCK_ILLUM_GREEN:
+                    lightColor = LightColor_Candles_Green;
+                    break;
+                case BLOCK_ILLUM_CYAN:
+                    lightColor = LightColor_Candles_Cyan;
+                    break;
+                case BLOCK_ILLUM_LIGHT_BLUE:
+                    lightColor = LightColor_Candles_LightBlue;
+                    break;
+                case BLOCK_ILLUM_BLUE:
+                    lightColor = LightColor_Candles_Blue;
+                    break;
+                case BLOCK_ILLUM_PURPLE:
+                    lightColor = LightColor_Candles_Purple;
+                    break;
+                case BLOCK_ILLUM_MAGENTA:
+                    lightColor = LightColor_Candles_Magenta;
+                    break;
+                case BLOCK_ILLUM_PINK:
+                    lightColor = LightColor_Candles_Pink;
+                    break;
+            }
+        }
+
+        if (blockId >= REFINED_STORAGE_ILLUM && blockId <= REFINED_STORAGE_ILLUM_PINK) {
+            lightRange = 10.0;
+            switch (blockId) {
+                case REFINED_STORAGE_ILLUM:
+                    lightColor = LightColor_Candles_LightBlue;
+                    break;
+                case REFINED_STORAGE_ILLUM_WHITE:
+                    lightColor = LightColor_Candles_White;
+                    break;
+                case REFINED_STORAGE_ILLUM_LIGHT_GRAY:
+                    lightColor = LightColor_Candles_LightGray;
+                    break;
+                case REFINED_STORAGE_ILLUM_GRAY:
+                    lightColor = LightColor_Candles_Gray;
+                    break;
+                case REFINED_STORAGE_ILLUM_BLACK:
+                    lightColor = LightColor_Candles_Black;
+                    break;
+                case REFINED_STORAGE_ILLUM_BROWN:
+                    lightColor = LightColor_Candles_Brown;
+                    break;
+                case REFINED_STORAGE_ILLUM_RED:
+                    lightColor = LightColor_Candles_Red;
+                    break;
+                case REFINED_STORAGE_ILLUM_ORANGE:
+                    lightColor = LightColor_Candles_Orange;
+                    break;
+                case REFINED_STORAGE_ILLUM_YELLOW:
+                    lightColor = LightColor_Candles_Yellow;
+                    break;
+                case REFINED_STORAGE_ILLUM_LIME:
+                    lightColor = LightColor_Candles_Lime;
+                    break;
+                case REFINED_STORAGE_ILLUM_GREEN:
+                    lightColor = LightColor_Candles_Green;
+                    break;
+                case REFINED_STORAGE_ILLUM_CYAN:
+                    lightColor = LightColor_Candles_Cyan;
+                    break;
+                case REFINED_STORAGE_ILLUM_LIGHT_BLUE:
+                    lightColor = LightColor_Candles_LightBlue;
+                    break;
+                case REFINED_STORAGE_ILLUM_BLUE:
+                    lightColor = LightColor_Candles_Blue;
+                    break;
+                case REFINED_STORAGE_ILLUM_PURPLE:
+                    lightColor = LightColor_Candles_Purple;
+                    break;
+                case REFINED_STORAGE_ILLUM_MAGENTA:
+                    lightColor = LightColor_Candles_Magenta;
+                    break;
+                case REFINED_STORAGE_ILLUM_PINK:
+                    lightColor = LightColor_Candles_Pink;
+                    break;
+            }
+        }
+        
+    
 
         if (blockId == BLOCK_CRYING_OBSIDIAN) {
             lightColor = vec3(0.390, 0.065, 0.646);

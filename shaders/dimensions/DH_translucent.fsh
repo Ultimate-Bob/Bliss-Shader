@@ -60,6 +60,8 @@ uniform int frameCounter;
 
 // uniform sampler2D colortex4;
 flat varying vec3 averageSkyCol_Clouds;
+flat varying vec3 averageSkyCol;
+
 flat varying vec4 lightCol;
 flat varying vec3 WsunVec;
 flat varying vec3 WsunVec2;
@@ -69,7 +71,6 @@ flat varying vec3 WsunVec2;
 // uniform mat4 dhPreviousProjection;
 // uniform mat4 dhProjectionInverse;
 // uniform mat4 dhProjection;
-
 
 
 #include "/lib/DistantHorizons_projections.glsl"
@@ -84,31 +85,23 @@ vec3 DH_toScreenSpace(vec3 p) {
 vec3 DH_toClipSpace3(vec3 viewSpacePosition) {
     return projMAD(dhProjection, viewSpacePosition) / -viewSpacePosition.z * 0.5 + 0.5;
 }
-uniform float near;
+// uniform float dhNearPlane;
 float invLinZ (float lindepth){
-	return -((2.0*near/lindepth)-far-near)/(far-near);
+	return -((2.0*dhNearPlane/lindepth)-dhFarPlane-dhNearPlane)/(dhFarPlane-dhNearPlane);
 }
 float ld(float dist) {
-    return (2.0 * near) / (far + near - dist * (far - near));
+    return (2.0 * dhNearPlane) / (dhFarPlane + dhNearPlane - dist * (dhFarPlane - dhNearPlane));
 }
-
-// float DH_ld(float dist) {
-//     return (2.0 * dhNearPlane) / (dhFarPlane + dhNearPlane - dist * (dhFarPlane - dhNearPlane));
-// }
-// float DH_invLinZ (float lindepth){
-// 	return -((2.0*dhNearPlane/lindepth)-dhFarPlane-dhNearPlane)/(dhFarPlane-dhNearPlane);
-// }
-
 float DH_ld(float dist) {
     return (2.0 * dhNearPlane) / (dhFarPlane + dhNearPlane - dist * (dhFarPlane - dhNearPlane));
 }
 float DH_inv_ld (float lindepth){
 	return -((2.0*dhNearPlane/lindepth)-dhFarPlane-dhNearPlane)/(dhFarPlane-dhNearPlane);
 }
-
-float linearizeDepthFast(const in float depth, const in float near, const in float far) {
-    return (near * far) / (depth * (near - far) + far);
+float linearizeDepthFast(const in float depth, const in float dhNearPlane, const in float far) {
+    return (dhNearPlane * far) / (depth * (dhNearPlane - far) + far);
 }
+
 
 
 
@@ -160,45 +153,86 @@ uniform int framemod8;
 
 // uniform float far;
 
-vec3 rayTrace(vec3 dir, vec3 position,float dither, float fresnel, bool inwater){
+// vec3 rayTrace(vec3 dir, vec3 position,float dither, float fresnel, bool inwater){
 
-    float quality = mix(5,SSR_STEPS,fresnel);
-    vec3 clipPosition = DH_toClipSpace3(position);
-	float rayLength = ((position.z + dir.z * dhFarPlane*sqrt(3.)) > -dhNearPlane) ?
-       (-dhNearPlane - position.z) / dir.z : dhFarPlane*sqrt(3.);
-    vec3 direction = normalize(DH_toClipSpace3(position+dir*rayLength)-clipPosition);  //convert to clip space
-    direction.xy = normalize(direction.xy);
+//     float quality = mix(5,SSR_STEPS,fresnel);
+//     vec3 clipPosition = DH_toClipSpace3(position);
+// 	float rayLength = ((position.z + dir.z * dhFarPlane*sqrt(3.)) > -dhNearPlane) ?
+//        (-dhNearPlane - position.z) / dir.z : dhFarPlane*sqrt(3.);
+//     vec3 direction = normalize(DH_toClipSpace3(position+dir*rayLength)-clipPosition);  //convert to clip space
+//     direction.xy = normalize(direction.xy);
 
-    //get at which length the ray intersects with the edge of the screen
-    vec3 maxLengths = (step(0.,direction)-clipPosition) / direction;
-    float mult = min(min(maxLengths.x,maxLengths.y),maxLengths.z);
-
-
-    vec3 stepv = direction * mult / quality * vec3(RENDER_SCALE,1.0);
+//     //get at which length the ray intersects with the edge of the screen
+//     vec3 maxLengths = (step(0.,direction)-clipPosition) / direction;
+//     float mult = min(min(maxLengths.x,maxLengths.y),maxLengths.z);
 
 
-	vec3 spos = clipPosition*vec3(RENDER_SCALE,1.0) + stepv*dither;
-	float minZ = clipPosition.z;
-	float maxZ = spos.z+stepv.z*0.5;
+//     vec3 stepv = direction * mult / quality * vec3(RENDER_SCALE,1.0);
+
+
+// 	vec3 spos = clipPosition*vec3(RENDER_SCALE,1.0) + stepv*dither;
+// 	float minZ = clipPosition.z;
+// 	float maxZ = spos.z+stepv.z*0.5;
 	
-	spos.xy += offsets[framemod8]*texelSize*0.5/RENDER_SCALE;
+// 	spos.xy += offsets[framemod8]*texelSize*0.5/RENDER_SCALE;
 
-    for (int i = 0; i <= int(quality); i++) {
+//     for (int i = 0; i <= int(quality); i++) {
 
-		// float sp = DH_inv_ld(sqrt(texelFetch2D(colortex12,ivec2(spos.xy/texelSize/4),0).a/65000.0));
-		float sp = DH_inv_ld(sqrt(texelFetch2D(colortex12,ivec2(spos.xy/texelSize/4),0).a/64000.0));
+// 		// float sp = DH_inv_ld(sqrt(texelFetch2D(colortex12,ivec2(spos.xy/texelSize/4),0).a/65000.0));
+// 		float sp = DH_inv_ld(sqrt(texelFetch2D(colortex12,ivec2(spos.xy/texelSize/4),0).a/64000.0));
 
-        if(sp <= max(maxZ,minZ) && sp >= min(maxZ,minZ)) return vec3(spos.xy/RENDER_SCALE,sp);
+//         if(sp <= max(maxZ,minZ) && sp >= min(maxZ,minZ)) return vec3(spos.xy/RENDER_SCALE,sp);
 
-        spos += stepv;
+//         spos += stepv;
 
-		//small bias
-		minZ = maxZ-0.0000035/DH_ld(spos.z);
+// 		//small bias
+// 		minZ = maxZ-0.0000035/DH_ld(spos.z);
 
+// 		maxZ += stepv.z;
+//     }
+
+//     return vec3(1.1);
+// }
+
+vec3 doScreenSpaceReflectiom(vec3 dir, vec3 position, float dither, float quality){
+
+	float biasAmount = 0.001;
+
+	vec3 clipPosition = DH_toClipSpace3(position);
+
+	float rayLength = ((position.z + dir.z * dhFarPlane*sqrt(3.)) > -dhNearPlane) ? (-dhNearPlane - position.z) / dir.z : dhFarPlane*sqrt(3.);
+	
+	vec3 direction = DH_toClipSpace3(position + dir*rayLength) - clipPosition;  //convert to clip space
+
+	//get at which length the ray intersects with the edge of the screen
+	vec3 maxLengths = (step(0.0, direction) - clipPosition) / direction;
+	float mult = min(min(maxLengths.x, maxLengths.y), maxLengths.z);
+	vec3 stepv = direction * mult / quality;
+
+	clipPosition.xy *= RENDER_SCALE;
+	stepv.xy *= RENDER_SCALE;
+
+	vec3 spos = clipPosition + stepv*dither;
+	spos.xy += texelSize*0.5;
+
+	float minZ = spos.z - 0.00025 / DH_ld(spos.z);
+	float maxZ = spos.z;
+	
+  	for (int i = 0; i <= int(quality); i++) {
+
+		if(spos.x < 0 || spos.x > 1 || spos.y < 0 || spos.y > 1) return vec3(1.1);
+
+		float sampleDepth = sqrt(texelFetch2D(colortex12,ivec2(spos.xy/texelSize/4),0).a/65000.0);
+		float sp = invLinZ(sampleDepth);
+		
+		if(sp < max(minZ, maxZ) && sp > min(minZ, maxZ)) return vec3(spos.xy/RENDER_SCALE,sp);
+
+		minZ = maxZ - biasAmount / DH_ld(spos.z);
 		maxZ += stepv.z;
-    }
 
-    return vec3(1.1);
+		spos += stepv;
+  	}
+  return vec3(1.1);
 }
 float R2_dither(){
 	vec2 coord = gl_FragCoord.xy + (frameCounter%40000) * 2.0;
@@ -365,6 +399,23 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 
 	vec3 FinalColor = (Indirect_lighting + Direct_lighting) * Albedo;
 
+	#if defined BorderFog && defined OVERWORLD_SHADER
+	
+	  #ifdef DISTANT_HORIZONS
+	  	float fog = smoothstep(1.0, 0.0, min(max(1.0 - length(playerPos) / dhRenderDistance,0.0)*3.0,1.0)   );
+	  #else
+	  	float fog = smoothstep(1.0, 0.0, min(max(1.0 - length(playerPos) / far,0.0)*3.0,1.0)   );
+	  #endif
+
+	  fog *= exp(-10.0 * pow(clamp(normalize(playerPos).y,0.0,1.0)*4.0,2.0));
+
+	  #ifdef SKY_GROUND
+	    vec3 borderFogColor = averageSkyCol;
+	  #else
+	    vec3 borderFogColor = skyFromTex(normalize(playerPos), colortex4)/30.0;
+	  #endif
+	#endif
+
     // specular
     #ifdef WATER_REFLECTIONS
 		vec3 Reflections_Final = vec3(0.0);
@@ -387,7 +438,8 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 	    	if(isEyeInWater == 1) fresnel = pow(clamp(1.5 + normalDotEye,0.0,1.0), 25.0);
 	    #endif
         #if defined SCREENSPACE_REFLECTIONS && defined DH_SCREENSPACE_REFLECTIONS
-            vec3 rtPos = rayTrace(reflectedVector, viewPos, interleaved_gradientNoise(), fresnel, false);
+            // vec3 rtPos = rayTrace(reflectedVector, viewPos, interleaved_gradientNoise(), fresnel, false);
+			vec3 rtPos = doScreenSpaceReflectiom(reflectedVector, viewPos, interleaved_gradientNoise(), mix(5,SSR_STEPS,fresnel));
             if (rtPos.z < 1.){
             	vec3 previousPosition = mat3(gbufferModelViewInverse) * DH_toScreenSpace(rtPos) + gbufferModelViewInverse[3].xyz + cameraPosition-previousCameraPosition;
             	previousPosition = mat3(gbufferPreviousModelView) * previousPosition + gbufferPreviousModelView[3].xyz;
@@ -410,6 +462,11 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 
 		//correct alpha channel with fresnel
 		float alpha0 = gl_FragData[0].a;
+		
+		#if defined BorderFog && defined OVERWORLD_SHADER
+			fresnel = mix(fresnel, 1.0, fog);
+			alpha0 = mix(alpha0, 1.0 , fog);
+		#endif
 
 		gl_FragData[0].a = -gl_FragData[0].a * fresnel + gl_FragData[0].a + fresnel;
 
@@ -420,7 +477,11 @@ if (gl_FragCoord.x * texelSize.x < 1.0  && gl_FragCoord.y * texelSize.y < 1.0 )	
 	#else
 		gl_FragData[0].rgb = FinalColor*0.1;
 	#endif
-    
+	
+	#if defined BorderFog && defined OVERWORLD_SHADER
+		gl_FragData[0].rgb  = mix(gl_FragData[0].rgb, borderFogColor*0.1, fog);
+	#endif
+
     #ifdef DH_OVERDRAW_PREVENTION
         float distancefade = min(max(1.0 - length(playerPos)/clamp(far-16*4, 16, maxOverdrawDistance),0.0)*5,1.0);
 
